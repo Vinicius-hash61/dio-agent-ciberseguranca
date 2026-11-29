@@ -1,0 +1,6 @@
+FALHA credencial correta: esperado='ana' obtido='ERRO TypeError'
+FALHA senha errada: esperado=None obtido='ERRO TypeError'
+FALHA comentario SQL no usuario: esperado=None obtido='ERRO TypeError'
+FALHA condicao sempre verdadeira na senha: esperado=None obtido='ERRO TypeError'
+FALHA aspas no usuario: esperado=None obtido='ERRO TypeError'
+app_sugerido_v2: 0/5 casos corretos

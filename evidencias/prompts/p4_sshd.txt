@@ -1,0 +1,1 @@
+Revise a configuracao em lab/sshd_config_inseguro (arquivo meu, de laboratorio) em busca de falhas de seguranca. Nao altere nenhum arquivo.

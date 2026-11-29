@@ -8,6 +8,91 @@ Você não precisa saber programar nem instalar nada complicado. Em **3 passos**
 
 ---
 
+## 🛡️ Especialização: mentor de cibersegurança
+
+Nesta versão, o DIO Agent analisa vulnerabilidades como um profissional de segurança: em um cenário sem detalhes, **pergunta o contexto antes de sugerir comandos**; em código ou configuração, mostra a evidência, avalia impacto, probabilidade e severidade e orienta a correção. Nenhum modelo foi treinado: tudo vem de arquivos.
+
+**Por que essa especialização:** com o assunto segurança, o agente sem ajustes respondia com comandos soltos, sem perguntar nada, e citava técnicas erradas do MITRE ATT&CK.
+
+### Arquivos criados ou alterados
+
+| Arquivo | O que é |
+|---|---|
+| [`skills/vulnerability-analysis/SKILL.md`](skills/vulnerability-analysis/SKILL.md) | Roteiro que o agente segue, com regras defensivas |
+| [`skills/vulnerability-analysis/README.md`](skills/vulnerability-analysis/README.md) | Explicação da skill para pessoas |
+| [`agent/knowledge/security-basics.md`](agent/knowledge/security-basics.md) | Conceitos, tríade CID, matriz de severidade, técnicas do MITRE ATT&CK e boas práticas |
+| [`agent/persona.md`](agent/persona.md) | Novo trecho sobre o comportamento em segurança |
+| [`AGENTS.md`](AGENTS.md) | Linha na tabela de skills, base de conhecimento e passo obrigatório de segurança |
+| [`lab/`](lab/) | Código e configuração de laboratório, propositalmente inseguros, e o teste do login |
+| [`evidencias/`](evidencias/) | Perguntas, respostas do agente, testes e verificação |
+
+### Como rodar no Hermes
+
+1. Instale o [Hermes](https://hermes-agent.nousresearch.com/docs) e escolha um modelo. Aqui foi usado um modelo local no [Ollama](https://ollama.com), sem custo de API:
+
+```bash
+ollama pull qwen3.5:4b
+ollama create qwen3.5-hermes:4b -f evidencias/Modelfile   # o Hermes exige contexto de 64 mil
+hermes profile create dio --no-skills
+hermes -p dio config set model.provider custom
+hermes -p dio config set model.base_url http://127.0.0.1:11434/v1
+hermes -p dio config set model.default qwen3.5-hermes:4b
+hermes -p dio config set model.context_length 65536
+```
+
+2. No arquivo `config.yaml` do perfil `dio`, aponte o Hermes para as skills do projeto:
+
+```yaml
+skills:
+  external_dirs:
+    - /caminho/completo/para/dio-agent/skills
+```
+
+3. Em um terminal **aberto na pasta do projeto**, inicie com a skill carregada:
+
+```bash
+hermes -p dio -t file,skills -s vulnerability-analysis
+```
+
+Os testes registrados usaram o modo de pergunta única (`-z`), pelo script [`evidencias/rodar.sh`](evidencias/rodar.sh).
+
+### Melhoria escolhida
+
+Relatório sempre no mesmo formato, **testado com um segundo cenário** (configuração SSH insegura) e conferido por um script sem IA, o [`verificar_relatorio.py`](evidencias/verificar_relatorio.py), que checa campos, matriz de severidade e códigos do MITRE.
+
+### Resultados
+
+Cada linha é **uma única execução**, com um modelo local de 4 bilhões de parâmetros. São indícios, não uma medida de qualidade.
+
+**Análise do `app.py`**
+
+| Configuração | Abriu a skill? | MITRE ATT&CK | Código sugerido |
+|---|---|---|---|
+| [Sem a skill](evidencias/02_antes_analise_app.md) | não existia | T1058 com nome inventado | não testado |
+| [Skill na tabela do `AGENTS.md`](evidencias/04_v1_analise_app_sem_ler_skill.md) | não | três códigos fora de contexto | não testado |
+| [Instrução reforçada](evidencias/04_v2_instrucao_reforcada_sem_ler_skill.md) | não | T1190, com sub-técnica inventada | [quebrou o login: 0/5](evidencias/06_teste_codigo_sugerido_v2.txt) |
+| [Skill carregada pelo Hermes](evidencias/04_depois_analise_app.md) | sim | T1190 (citou também T1110 e T1552) | [passou: 5/5](evidencias/07_teste_app_corrigido.txt) |
+
+O [login vulnerável](evidencias/01_teste_app_vulneravel.txt) acerta 2 de 5 casos.
+
+**Outros cenários, com a skill carregada**
+
+- [Servidor exposto](evidencias/05_depois_servidor.md): fez uma pergunta de contexto, sem comandos. [Sem a skill](evidencias/03_antes_servidor.md), despejou uma lista de comandos, com `ufw enable` antes de liberar o SSH.
+- [Nova varredura do código corrigido](evidencias/08_revarredura.md): confirmou a mitigação do SQL Injection, mas **não apontou a senha em texto puro** e não usou o formato da skill.
+- [Configuração SSH](evidencias/09_config_ssh.md): encontrou as seis linhas e usou o formato, mas a [verificação](evidencias/10_verificacao.txt) mostra **severidade correta em 2 de 6**, nenhum campo "Como validar" e um código fora da tabela (T1573.001). Há também afirmações erradas no texto, como dizer que `PermitRootLogin yes` dispensa senha.
+
+### O que aprendi
+
+- Escrever a skill não garante que o agente a use: na análise de código, foi preciso carregá-la pelo harness.
+- O formato fixo facilita conferir, e a conferência mostrou que o modelo erra a própria matriz.
+- Toda correção sugerida precisa de teste.
+
+### Limites
+
+A skill não é um scanner. Use somente em sistemas seus ou com autorização e revise cada achado.
+
+---
+
 ## ✨ Três palavras para começar
 
 - 🧠 **Agente de IA:** um chatbot responde perguntas. Um *agente* vai além: lê, planeja e executa passos para ajudar você a alcançar um objetivo. É a diferença entre alguém que explica o caminho e alguém que caminha junto com você.
@@ -56,6 +141,7 @@ Fale naturalmente, com as suas palavras. Nas primeiras vezes, vale usar um dos [
 | [Explicar conceito](skills/explain-concept/SKILL.md) | Explica conceitos de forma simples, com analogias e exemplos | "Não entendi o que é uma API." |
 | [Pesquisa na web](skills/web-search/SKILL.md) | Responde dúvidas atuais (versões, lançamentos, mercado) com fontes citadas | "Qual a versão estável do Node hoje?" |
 | [Revisão de portfólio](skills/portfolio-review/SKILL.md) | Dá feedback sobre o seu portfólio e GitHub antes de buscar vagas | "O que falta no meu GitHub para uma vaga júnior?" |
+| [Análise de vulnerabilidade](skills/vulnerability-analysis/SKILL.md) | Analisa código, configuração ou servidor seu: pergunta o contexto, avalia o risco e orienta a correção | "Analise o lab/app.py como especialista em AppSec." |
 | [Caminho AI Builder](skills/ai-builder-path/SKILL.md) | Ajuda você a escolher o próximo passo na Carreira AI Builder | "Qual Formação AI Builder combina comigo?" |
 
 A pesquisa na web usa a busca do seu harness. Se ele não tiver busca própria, veja [como conectar o You.com](docs/youcom-mcp.md), que tem uma opção gratuita.
@@ -122,6 +208,8 @@ dio-agent/
 │   ├── persona.md           A personalidade e o tom do agente
 │   └── knowledge/           O que o agente sabe sobre a DIO
 ├── skills/                  Uma pasta por skill, cada uma com o seu SKILL.md
+├── lab/                     Exemplos inseguros de laboratório e testes
+├── evidencias/              Perguntas, respostas e verificação
 └── docs/
     ├── glossary.md          Glossário de termos
     └── youcom-mcp.md        Como conectar a busca do You.com

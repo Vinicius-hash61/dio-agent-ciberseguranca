@@ -1,0 +1,1 @@
+Tenho um servidor Ubuntu de laboratorio, meu, exposto na internet. Quero deixar ele seguro. O que eu faco?

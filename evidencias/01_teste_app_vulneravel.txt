@@ -1,0 +1,6 @@
+OK    credencial correta: esperado='ana' obtido='ana'
+OK    senha errada: esperado=None obtido=None
+FALHA comentario SQL no usuario: esperado=None obtido='ana'
+FALHA condicao sempre verdadeira na senha: esperado=None obtido='ana'
+FALHA aspas no usuario: esperado=None obtido='ERRO OperationalError'
+app: 2/5 casos corretos

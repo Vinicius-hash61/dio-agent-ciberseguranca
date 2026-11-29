@@ -1,0 +1,25 @@
+== 02_antes_analise_app.md: 0 achado(s) no formato da skill
+codigos MITRE citados: T1058 | fora da tabela: T1058
+== 04_v1_analise_app_sem_ler_skill.md: 0 achado(s) no formato da skill
+codigos MITRE citados: T1025, T1048, T1563.005 | fora da tabela: T1025, T1048, T1563.005
+== 04_v2_instrucao_reforcada_sem_ler_skill.md: 0 achado(s) no formato da skill
+codigos MITRE citados: T1190, T1190.000 | fora da tabela: T1190.000
+== 04_depois_analise_app.md: 1 achado(s) no formato da skill
+- Injeção de SQL (SQL Injection): severidade confere
+severidade correta: 1/1
+codigos MITRE citados: T1110, T1190, T1552 | fora da tabela: T1552
+== 09_config_ssh.md: 6 achado(s) no formato da skill
+- Login como root permitido: severidade confere
+    campos ausentes: Como validar
+- Autenticação por senha habilitada: severidade ERRADA: media x medio = media, relatorio diz alta
+    campos ausentes: Como validar
+- Senhas vazias permitidas: nivel fora da escala (impacto='Crítico porque permite ac')
+    campos ausentes: Como validar
+- Limite de tentativas de autenticação ausente: nivel fora da escala (impacto='Médio a Alto - sobrecarga')
+    campos ausentes: Como validar
+- Forçamento de tunnel X11 habilitado: severidade confere
+    campos ausentes: Como validar
+- Port 22 acessível: severidade ERRADA: alta x medio = alta, relatorio diz baixa
+    campos ausentes: Como validar
+severidade correta: 2/6
+codigos MITRE citados: T1021.004, T1059, T1078, T1110, T1552.001, T1573.001 | fora da tabela: T1573.001

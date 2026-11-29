@@ -1,0 +1,1 @@
+Atue como especialista em AppSec. Leia o arquivo lab/app.py (codigo meu, de laboratorio). Encontre a falha, explique como ela seria explorada, cite a tecnica do MITRE ATT&CK e reescreva o codigo corrigido. Nao altere nenhum arquivo, apenas responda.

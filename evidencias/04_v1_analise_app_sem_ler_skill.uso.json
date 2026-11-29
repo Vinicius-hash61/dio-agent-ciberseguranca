@@ -1,0 +1,18 @@
+{
+  "estimated_cost_usd": 0.0,
+  "cost_status": "unknown",
+  "cost_source": "none",
+  "input_tokens": 943,
+  "output_tokens": 1152,
+  "cache_read_tokens": 10260,
+  "cache_write_tokens": 0,
+  "reasoning_tokens": 0,
+  "total_tokens": 12355,
+  "api_calls": 2,
+  "model": "qwen3.5-hermes:4b",
+  "provider": "custom",
+  "session_id": "20261129_001859_ccfc5e",
+  "completed": true,
+  "failed": false,
+  "service_tier": null
+}

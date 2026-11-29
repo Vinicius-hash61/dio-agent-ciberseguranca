@@ -1,0 +1,1 @@
+Fiz a correcao e salvei em lab/app_corrigido.py (codigo meu, de laboratorio). Faca uma nova varredura desse arquivo e diga se o SQL Injection foi mitigado, com a evidencia, e o que ainda esta fraco. Nao altere nenhum arquivo.

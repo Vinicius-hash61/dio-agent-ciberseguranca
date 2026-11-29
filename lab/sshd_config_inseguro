@@ -1,0 +1,7 @@
+# Arquivo de laboratorio, propositalmente inseguro. Nao aplicar em servidor real.
+Port 22
+PermitRootLogin yes
+PasswordAuthentication yes
+PermitEmptyPasswords yes
+MaxAuthTries 20
+X11Forwarding yes
